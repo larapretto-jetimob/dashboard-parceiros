@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard de Parceiros — Jetimob</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0c0f1a;--surface:#131729;--surface2:#1a1f35;--border:#232840;
+    --accent:#4f6ef7;--accent2:#7c3aed;--green:#10b981;--yellow:#f59e0b;--red:#ef4444;--cyan:#06b6d4;
+    --text:#e8eaf6;--muted:#6b7280;--text2:#9ca3af;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.5;min-height:100vh;}
+  header{padding:26px 40px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-end;justify-content:space-between;background:var(--surface);}
+  .header-left h1{font-family:'DM Serif Display',serif;font-size:27px;color:#fff;letter-spacing:-0.3px;line-height:1.1;}
+  .header-left p{color:var(--muted);font-size:13px;margin-top:4px;}
+  .badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:5px 16px;border-radius:20px;font-size:12px;font-weight:600;}
+  nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 40px;display:flex;gap:2px;overflow-x:auto;}
+  .tab{padding:13px 20px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+  .tab:hover{color:var(--text);}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  main{padding:30px 40px;max-width:1400px;margin:0 auto;}
+  .section{display:none;}.section.active{display:block;}
+  .section-title{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;margin-bottom:4px;letter-spacing:-0.2px;}
+  .section-desc{color:var(--muted);font-size:13px;margin-bottom:24px;}
+  .q-toggle{display:flex;gap:8px;margin-bottom:22px;align-items:center;}
+  .q-toggle span{font-size:12px;color:var(--muted);margin-right:4px;font-weight:500;}
+  .q-btn{padding:5px 15px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;transition:all .2s;}
+  .q-btn:hover{color:var(--text);border-color:var(--accent);}
+  .q-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:13px;margin-bottom:24px;}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden;}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+  .kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:9px;font-weight:500;}
+  .kpi-value{font-family:'DM Serif Display',serif;font-size:28px;color:#fff;line-height:1;}
+  .kpi-sub{font-size:11px;color:var(--text2);margin-top:5px;}
+  .kpi-value.green{color:var(--green);}.kpi-value.yellow{color:var(--yellow);}.kpi-value.red{color:var(--red);}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px;}
+  .card:last-child{margin-bottom:0;}
+  .card-title{font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.9px;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .card-title .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;}
+  table{width:100%;border-collapse:collapse;}
+  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--border);font-weight:500;}
+  td{padding:9px 10px;font-size:13px;border-bottom:1px solid rgba(35,40,64,.5);color:var(--text);}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(79,110,247,.04);}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  td.name{font-weight:500;color:#fff;}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;}
+  .pill-green{background:rgba(16,185,129,.15);color:var(--green);}
+  .pill-yellow{background:rgba(245,158,11,.15);color:var(--yellow);}
+  .pill-red{background:rgba(239,68,68,.15);color:var(--red);}
+  .pill-blue{background:rgba(79,110,247,.15);color:var(--accent);}
+  .bar-wrap{display:flex;align-items:center;gap:8px;}
+  .bar-bg{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:3px;}
+  .bar-pct{font-size:11px;color:var(--muted);min-width:34px;text-align:right;}
+  .chart-wrap{position:relative;}
+  .act-item{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid rgba(35,40,64,.5);}
+  .act-item:last-child{border-bottom:none;}
+  .act-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;margin-top:1px;}
+  .act-icon.ok{background:rgba(16,185,129,.15);}.act-icon.no{background:rgba(239,68,68,.1);}
+  .act-info{flex:1;}
+  .act-name{font-weight:500;color:#fff;font-size:13px;}
+  .act-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+  .act-time{font-family:'DM Serif Display',serif;font-size:14px;color:var(--green);white-space:nowrap;}
+  .act-time.no{color:var(--red);}
+  .info-tag{background:rgba(79,110,247,.08);border:1px solid rgba(79,110,247,.18);border-radius:8px;padding:11px 15px;font-size:12px;color:var(--text2);margin-bottom:16px;display:flex;gap:10px;align-items:flex-start;}
+  .info-tag span{color:var(--accent);font-size:15px;flex-shrink:0;}
+  .eng-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(35,40,64,.5);}
+  .eng-row:last-child{border-bottom:none;}
+  .eng-name{font-weight:500;color:#fff;flex:1;font-size:13px;}
+  .eng-dots{display:flex;gap:3px;}
+  .dot-m{width:19px;height:19px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;}
+  .dot-on{background:rgba(16,185,129,.2);color:var(--green);}
+  .dot-off{background:rgba(35,40,64,.8);color:var(--muted);}
+  .eng-total{font-size:12px;color:var(--muted);min-width:100px;text-align:right;}
+  .q-section{display:none;}.q-section.active{display:block;}
+  .q-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);font-weight:700;margin-bottom:14px;margin-top:6px;display:flex;align-items:center;gap:8px;}
+  .q-label::after{content:'';flex:1;height:1px;background:var(--border);}
+  .subsection-title{font-family:'DM Serif Display',serif;font-size:16px;color:#fff;margin:24px 0 14px;border-left:3px solid var(--accent);padding-left:12px;}
+  @media(max-width:900px){header,nav,main{padding-left:16px;padding-right:16px;}.grid-2,.grid-3{grid-template-columns:1fr;}.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <h1>Dashboard de Parceiros</h1>
+    <p>Jetimob · Atualizado em 18 de junho de 2026</p>
+  </div>
+  <span class="badge">2024 – 2026</span>
+</header>
+<nav>
+  <div class="tab active" onclick="showTab('visao-geral',this)">Visão Geral</div>
+  <div class="tab" onclick="showTab('ranking',this)">Ranking</div>
+  <div class="tab" onclick="showTab('receita',this)">Receita & MRR</div>
+  <div class="tab" onclick="showTab('ativacao',this)">Ativação</div>
+
+</nav>
+<main>
+
+<!-- ===== VISÃO GERAL ===== -->
+<section class="section active" id="visao-geral">
+  <div class="section-title">Visão Geral</div>
+  <div class="section-desc">Performance consolidada do programa de parceiros.</div>
+  <div class="q-toggle">
+    <span>Período:</span>
+    <button class="q-btn active" onclick="showQ('g-geral',this,'qtoggle-vg')">2026 completo</button>
+    <button class="q-btn" onclick="showQ('g-q1',this,'qtoggle-vg')">Q1 · Jan–Mar</button>
+    <button class="q-btn" onclick="showQ('g-q2',this,'qtoggle-vg')">Q2 · Abr–Jun</button>
+  </div>
+
+  <div class="q-section active" id="g-geral">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Total de Leads</div><div class="kpi-value">84</div><div class="kpi-sub">Jan–Jun 2026</div></div>
+      <div class="kpi"><div class="kpi-label">Fechamentos</div><div class="kpi-value green">18</div><div class="kpi-sub">negócios ganhos</div></div>
+      <div class="kpi"><div class="kpi-label">Conversão</div><div class="kpi-value yellow">21,4%</div><div class="kpi-sub">leads → clientes</div></div>
+      <div class="kpi"><div class="kpi-label">MRR Gerado</div><div class="kpi-value">R$ 11.027,29</div><div class="kpi-sub">total 2026</div></div>
+      <div class="kpi"><div class="kpi-label">Parceiros Ativos</div><div class="kpi-value green">36</div><div class="kpi-sub">indicaram em 2026</div></div>
+      <div class="kpi"><div class="kpi-label">Parceiros Inativos</div><div class="kpi-value red">76</div><div class="kpi-sub">sem indicação em 2026</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Leads por mês — 2026</div>
+        <div class="chart-wrap" style="height:190px"><canvas id="chartLeadsMes"></canvas></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;">
+        <div class="card-title"><span class="dot"></span>Parceiros ativos vs inativos (2026)</div>
+        <div class="chart-wrap" style="height:170px"><canvas id="chartAtivos"></canvas></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center"><strong style="color:var(--text2)">Ativo</strong> = ao menos 1 indicação em 2026 &nbsp;·&nbsp; <strong style="color:var(--text2)">Inativo</strong> = mais de 6 meses sem indicar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-section" id="g-q1">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Leads Q1</div><div class="kpi-value">44</div><div class="kpi-sub">Jan · Fev · Mar</div></div>
+      <div class="kpi"><div class="kpi-label">Fechamentos Q1</div><div class="kpi-value green">10</div><div class="kpi-sub">negócios ganhos</div></div>
+      <div class="kpi"><div class="kpi-label">Conversão Q1</div><div class="kpi-value yellow">22,7%</div><div class="kpi-sub">leads → clientes</div></div>
+      <div class="kpi"><div class="kpi-label">MRR Q1</div><div class="kpi-value">R$ 5.589,80</div><div class="kpi-sub">gerado no trimestre</div></div>
+      <div class="kpi"><div class="kpi-label">Parceiros Ativos Q1</div><div class="kpi-value green">25</div><div class="kpi-sub">indicaram no Q1</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Leads por mês — Q1</div>
+        <div class="chart-wrap" style="height:190px"><canvas id="chartLeadsQ1"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Top parceiros Q1 — por MRR</div>
+        <table>
+          <thead><tr><th>Parceiro</th><th>Fech.</th><th>MRR</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Fernando Dias</td><td class="num">1</td><td class="num" style="color:var(--green)">R$ 975,00</td></tr>
+            <tr><td class="name">Vanderlei Cardoso</td><td class="num">1</td><td class="num">R$ 798,90</td></tr>
+            <tr><td class="name">Lucas Henrique</td><td class="num">1</td><td class="num">R$ 749,00</td></tr>
+            <tr><td class="name">Danton</td><td class="num">1</td><td class="num">R$ 749,00</td></tr>
+            <tr><td class="name">Lucca Ventura</td><td class="num">1</td><td class="num">R$ 508,90</td></tr>
+            <tr><td class="name">Juliano Souza - JDS</td><td class="num">1</td><td class="num">R$ 459,00</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="q-section" id="g-q2">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Leads Q2</div><div class="kpi-value">40</div><div class="kpi-sub">Abr · Mai · Jun</div></div>
+      <div class="kpi"><div class="kpi-label">Fechamentos Q2</div><div class="kpi-value green">8</div><div class="kpi-sub">negócios ganhos</div></div>
+      <div class="kpi"><div class="kpi-label">Conversão Q2</div><div class="kpi-value yellow">20,0%</div><div class="kpi-sub">leads → clientes</div></div>
+      <div class="kpi"><div class="kpi-label">MRR Q2</div><div class="kpi-value">R$ 5.437,49</div><div class="kpi-sub">gerado no trimestre</div></div>
+      <div class="kpi"><div class="kpi-label">Parceiros Ativos Q2</div><div class="kpi-value green">23</div><div class="kpi-sub">indicaram no Q2</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Leads por mês — Q2</div>
+        <div class="chart-wrap" style="height:190px"><canvas id="chartLeadsQ2"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Top parceiros Q2 — por MRR</div>
+        <table>
+          <thead><tr><th>Parceiro</th><th>Fech.</th><th>MRR</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Denis Bistaffa</td><td class="num">2</td><td class="num" style="color:var(--green)">R$ 1.798,90</td></tr>
+            <tr><td class="name">Leonardo Augusto</td><td class="num">2</td><td class="num" style="color:var(--green)">R$ 1.254,23</td></tr>
+            <tr><td class="name">Leonardo Ramos</td><td class="num">1</td><td class="num">R$ 798,90</td></tr>
+            <tr><td class="name">Leonardo Coimbra</td><td class="num">1</td><td class="num">R$ 774,90</td></tr>
+            <tr><td class="name">Jefferson Luiz da Rosa</td><td class="num">1</td><td class="num">R$ 430,23</td></tr>
+            <tr><td class="name">Arthur Borges</td><td class="num">1</td><td class="num">R$ 380,33</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px">
+    <div class="card-title"><span class="dot"></span>Evolução histórica — indicações e fechamentos por quarter</div>
+    <div class="chart-wrap" style="height:210px"><canvas id="chartHistorico"></canvas></div>
+  </div>
+</section>
+
+<!-- ===== RANKING ===== -->
+<section class="section" id="ranking">
+  <div class="section-title">Ranking de Parceiros</div>
+  <div class="section-desc">Volume, conversão e MRR — 2026 por quarter e acumulado 2024–2026.</div>
+
+  <!-- 2026 geral -->
+  <div class="q-label">2026 — Visão Geral</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por indicações</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th><th>Conv.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Jefferson</td><td class="num">10</td><td class="num">1</td><td><span class="pill pill-red">10%</span></td></tr>
+          <tr><td>🥇</td><td class="name">Vanderlei</td><td class="num">10</td><td class="num">1</td><td><span class="pill pill-red">10%</span></td></tr>
+          <tr><td>🥉</td><td class="name">L. Esteves</td><td class="num">6</td><td class="num">0</td><td><span class="pill pill-red">0%</span></td></tr>
+          <tr><td>4</td><td class="name">Denis Bistaffa</td><td class="num">5</td><td class="num">2</td><td><span class="pill pill-yellow">40%</span></td></tr>
+          <tr><td>5</td><td class="name">Danton</td><td class="num">4</td><td class="num">1</td><td><span class="pill pill-yellow">25%</span></td></tr>
+          <tr><td>5</td><td class="name">L. Coimbra</td><td class="num">4</td><td class="num">1</td><td><span class="pill pill-yellow">25%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por conversão (mín. 2 ind.)</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th><th>Conv.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">L. Augusto</td><td class="num">2</td><td class="num">2</td><td><span class="pill pill-green">100%</span></td></tr>
+          <tr><td>🥈</td><td class="name">Juliano JDS</td><td class="num">2</td><td class="num">1</td><td><span class="pill pill-green">50%</span></td></tr>
+          <tr><td>🥈</td><td class="name">L. Ramos</td><td class="num">2</td><td class="num">1</td><td><span class="pill pill-green">50%</span></td></tr>
+          <tr><td>🥈</td><td class="name">Arthur Borges</td><td class="num">2</td><td class="num">1</td><td><span class="pill pill-green">50%</span></td></tr>
+          <tr><td>5</td><td class="name">Denis Bistaffa</td><td class="num">5</td><td class="num">2</td><td><span class="pill pill-yellow">40%</span></td></tr>
+          <tr><td>6</td><td class="name">Danton</td><td class="num">4</td><td class="num">1</td><td><span class="pill pill-yellow">25%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por MRR gerado</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Fech.</th><th>MRR</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Denis Bistaffa</td><td class="num">2</td><td class="num" style="color:var(--green)">R$ 1.798,90</td></tr>
+          <tr><td>🥈</td><td class="name">L. Augusto</td><td class="num">2</td><td class="num" style="color:var(--green)">R$ 1.254,23</td></tr>
+          <tr><td>🥉</td><td class="name">Fernando Dias</td><td class="num">1</td><td class="num">R$ 975,00</td></tr>
+          <tr><td>4</td><td class="name">Vanderlei</td><td class="num">1</td><td class="num">R$ 798,90</td></tr>
+          <tr><td>4</td><td class="name">L. Ramos</td><td class="num">1</td><td class="num">R$ 798,90</td></tr>
+          <tr><td>6</td><td class="name">L. Coimbra</td><td class="num">1</td><td class="num">R$ 774,90</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2026 Q1 -->
+  <div class="q-label">2026 — Q1 · Jan–Mar</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por indicações</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">L. Esteves</td><td class="num">5</td><td class="num">0</td></tr>
+          <tr><td>🥈</td><td class="name">Danton</td><td class="num">4</td><td class="num">1</td></tr>
+          <tr><td>🥈</td><td class="name">Jefferson</td><td class="num">4</td><td class="num">0</td></tr>
+          <tr><td>🥈</td><td class="name">Vanderlei</td><td class="num">4</td><td class="num">1</td></tr>
+          <tr><td>5</td><td class="name">Igor Felipe</td><td class="num">2</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por conversão (mín. 2 ind.)</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th><th>Conv.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Danton</td><td class="num">4</td><td class="num">1</td><td><span class="pill pill-yellow">25%</span></td></tr>
+          <tr><td>🥇</td><td class="name">Vanderlei</td><td class="num">4</td><td class="num">1</td><td><span class="pill pill-yellow">25%</span></td></tr>
+          <tr><td>3</td><td class="name">L. Esteves</td><td class="num">5</td><td class="num">0</td><td><span class="pill pill-red">0%</span></td></tr>
+          <tr><td>3</td><td class="name">Igor Felipe</td><td class="num">2</td><td class="num">0</td><td><span class="pill pill-red">0%</span></td></tr>
+          <tr><td>3</td><td class="name">Caroline T.</td><td class="num">2</td><td class="num">0</td><td><span class="pill pill-red">0%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por MRR gerado</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>MRR</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Fernando Dias</td><td class="num" style="color:var(--green)">R$ 975,00</td></tr>
+          <tr><td>🥈</td><td class="name">Vanderlei</td><td class="num">R$ 798,90</td></tr>
+          <tr><td>🥉</td><td class="name">Lucas Henrique</td><td class="num">R$ 749,00</td></tr>
+          <tr><td>🥉</td><td class="name">Danton</td><td class="num">R$ 749,00</td></tr>
+          <tr><td>5</td><td class="name">Lucca Ventura</td><td class="num">R$ 508,90</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2026 Q2 -->
+  <div class="q-label">2026 — Q2 · Abr–Jun</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por indicações</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Jefferson</td><td class="num">6</td><td class="num">1</td></tr>
+          <tr><td>🥇</td><td class="name">Vanderlei</td><td class="num">6</td><td class="num">0</td></tr>
+          <tr><td>🥉</td><td class="name">Denis Bistaffa</td><td class="num">4</td><td class="num">2</td></tr>
+          <tr><td>4</td><td class="name">L. Ramos</td><td class="num">2</td><td class="num">1</td></tr>
+          <tr><td>4</td><td class="name">Arthur Borges</td><td class="num">2</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por conversão (mín. 2 ind.)</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th><th>Conv.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">L. Augusto</td><td class="num">2</td><td class="num">2</td><td><span class="pill pill-green">100%</span></td></tr>
+          <tr><td>🥈</td><td class="name">Denis Bistaffa</td><td class="num">4</td><td class="num">2</td><td><span class="pill pill-green">50%</span></td></tr>
+          <tr><td>🥈</td><td class="name">L. Ramos</td><td class="num">2</td><td class="num">1</td><td><span class="pill pill-green">50%</span></td></tr>
+          <tr><td>🥈</td><td class="name">Arthur Borges</td><td class="num">2</td><td class="num">1</td><td><span class="pill pill-green">50%</span></td></tr>
+          <tr><td>🥈</td><td class="name">L. Coimbra</td><td class="num">2</td><td class="num">1</td><td><span class="pill pill-green">50%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por MRR gerado</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>MRR</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Denis Bistaffa</td><td class="num" style="color:var(--green)">R$ 1.798,90</td></tr>
+          <tr><td>🥈</td><td class="name">L. Augusto</td><td class="num" style="color:var(--green)">R$ 1.254,23</td></tr>
+          <tr><td>🥉</td><td class="name">L. Ramos</td><td class="num">R$ 798,90</td></tr>
+          <tr><td>4</td><td class="name">L. Coimbra</td><td class="num">R$ 774,90</td></tr>
+          <tr><td>5</td><td class="name">Jefferson</td><td class="num">R$ 430,23</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="info-tag">
+    <span>💡</span>
+    <div><strong style="color:var(--text)">Insight:</strong> Quem mais indica (Jefferson, Vanderlei) não é quem mais converte nem quem mais gera MRR. Denis Bistaffa e Leonardo Augusto entregam mais resultado com menos indicações.</div>
+  </div>
+
+  <!-- Acumulado -->
+  <div class="q-label">Acumulado 2024–2026</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por indicações</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th><th>Conv.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Jefferson</td><td class="num">36</td><td class="num">11</td><td><span class="pill pill-yellow">31%</span></td></tr>
+          <tr><td>🥈</td><td class="name">Danton</td><td class="num">35</td><td class="num">9</td><td><span class="pill pill-yellow">26%</span></td></tr>
+          <tr><td>🥉</td><td class="name">Rafael Alves</td><td class="num">28</td><td class="num">5</td><td><span class="pill pill-red">18%</span></td></tr>
+          <tr><td>4</td><td class="name">L. Esteves</td><td class="num">21</td><td class="num">1</td><td><span class="pill pill-red">5%</span></td></tr>
+          <tr><td>5</td><td class="name">Renan Real</td><td class="num">20</td><td class="num">5</td><td><span class="pill pill-yellow">25%</span></td></tr>
+          <tr><td>6</td><td class="name">Felipe Martins</td><td class="num">19</td><td class="num">11</td><td><span class="pill pill-green">58%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por conversão (mín. 5 ind.)</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>Ind.</th><th>Fech.</th><th>Conv.</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Juliano JDS</td><td class="num">5</td><td class="num">4</td><td><span class="pill pill-green">80%</span></td></tr>
+          <tr><td>🥇</td><td class="name">R. Martins</td><td class="num">5</td><td class="num">4</td><td><span class="pill pill-green">80%</span></td></tr>
+          <tr><td>🥉</td><td class="name">Allan Joseph</td><td class="num">8</td><td class="num">5</td><td><span class="pill pill-green">62%</span></td></tr>
+          <tr><td>4</td><td class="name">Felipe Martins</td><td class="num">19</td><td class="num">11</td><td><span class="pill pill-green">58%</span></td></tr>
+          <tr><td>5</td><td class="name">Fernando Dias</td><td class="num">11</td><td class="num">6</td><td><span class="pill pill-green">55%</span></td></tr>
+          <tr><td>6</td><td class="name">Solano</td><td class="num">6</td><td class="num">3</td><td><span class="pill pill-green">50%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Por MRR gerado (2026)</div>
+      <table>
+        <thead><tr><th>#</th><th>Parceiro</th><th>MRR 2026</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td class="name">Denis Bistaffa</td><td class="num" style="color:var(--green)">R$ 1.798,90</td></tr>
+          <tr><td>🥈</td><td class="name">L. Augusto</td><td class="num">R$ 1.254,23</td></tr>
+          <tr><td>🥉</td><td class="name">Fernando Dias</td><td class="num">R$ 975,00</td></tr>
+          <tr><td>4</td><td class="name">Jefferson</td><td class="num">R$ 430,23</td></tr>
+          <tr><td>5</td><td class="name">Danton</td><td class="num">R$ 749,00</td></tr>
+          <tr><td>6</td><td class="name">Felipe Martins</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>Evolução por parceiro — indicações por ano</div>
+    <div class="chart-wrap" style="height:250px"><canvas id="chartEvolucao"></canvas></div>
+  </div>
+</section>
+
+<!-- ===== RECEITA ===== -->
+<section class="section" id="receita">
+  <div class="section-title">Receita & MRR</div>
+  <div class="section-desc">Concentração de receita e contribuição por parceiro — anual e por quarter.</div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">MRR 2024</div><div class="kpi-value" style="font-size:22px">R$ 28.196,40</div><div class="kpi-sub">total do ano</div></div>
+    <div class="kpi"><div class="kpi-label">MRR 2025</div><div class="kpi-value" style="font-size:22px">R$ 55.098,35</div><div class="kpi-sub">+95% vs 2024</div></div>
+    <div class="kpi"><div class="kpi-label">MRR 2026</div><div class="kpi-value green" style="font-size:22px">R$ 11.027,29</div><div class="kpi-sub">Jan–Jun (parcial)</div></div>
+    <div class="kpi"><div class="kpi-label">MRR Total 3 anos</div><div class="kpi-value" style="font-size:22px">R$ 94.322,04</div><div class="kpi-sub">acumulado 2024–2026</div></div>
+  </div>
+
+  <div class="q-label">MRR por parceiro — 2026</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Q1 · Jan–Mar · R$ 5.589,80</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Fernando Dias</span><span style="font-size:13px;color:var(--green);font-weight:600">R$ 975,00</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--green)"></div></div><span class="bar-pct">17,4%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Vanderlei Cardoso</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 798,90</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:81.9%;background:var(--accent)"></div></div><span class="bar-pct">14,3%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Lucas Henrique</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 749,00</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:76.8%;background:var(--accent2)"></div></div><span class="bar-pct">13,4%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Danton</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 749,00</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:76.8%;background:var(--yellow)"></div></div><span class="bar-pct">13,4%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Lucca Ventura</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 508,90</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:52.2%;background:var(--cyan)"></div></div><span class="bar-pct">9,1%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:var(--muted)">Demais (5 parceiros)</span><span style="font-size:13px;color:var(--muted)">R$ 1.809,00</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:32%;background:var(--border)"></div></div><span class="bar-pct">32,4%</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Q2 · Abr–Jun · R$ 5.437,49</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px">
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Denis Bistaffa</span><span style="font-size:13px;color:var(--green);font-weight:600">R$ 1.798,90</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--green)"></div></div><span class="bar-pct">33,1%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Leonardo Augusto</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 1.254,23</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:69.7%;background:var(--accent)"></div></div><span class="bar-pct">23,1%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Leonardo Ramos</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 798,90</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:44.4%;background:var(--accent2)"></div></div><span class="bar-pct">14,7%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Leonardo Coimbra</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 774,90</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:43.1%;background:var(--yellow)"></div></div><span class="bar-pct">14,3%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:#fff;font-weight:500">Jefferson</span><span style="font-size:13px;color:var(--text2);font-weight:600">R$ 430,23</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:23.9%;background:var(--cyan)"></div></div><span class="bar-pct">7,9%</span></div></div>
+        <div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:var(--muted)">Arthur Borges</span><span style="font-size:13px;color:var(--muted)">R$ 380,33</span></div><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:21.1%;background:var(--border)"></div></div><span class="bar-pct">7,0%</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>Concentração de MRR — Top parceiros 2026</div>
+    <div class="chart-wrap" style="height:220px"><canvas id="chartConcentracao"></canvas></div>
+  </div>
+</section>
+
+<!-- ===== ATIVAÇÃO ===== -->
+<section class="section" id="ativacao">
+  <div class="section-title">Ativação & Status dos Parceiros</div>
+  <div class="section-desc">Curva de ativação dos novos de 2026 e status ativo/inativo do programa.</div>
+
+  <!-- Curva de ativação -->
+  <div class="subsection-title">Curva de Ativação — Entrantes 2026</div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Entraram em 2026</div><div class="kpi-value">25</div><div class="kpi-sub">novos parceiros</div></div>
+    <div class="kpi"><div class="kpi-label">Já Produziram</div><div class="kpi-value green">9</div><div class="kpi-sub">36% de ativação</div></div>
+    <div class="kpi"><div class="kpi-label">Ainda Inativos</div><div class="kpi-value red">16</div><div class="kpi-sub">64% sem indicar</div></div>
+    <div class="kpi"><div class="kpi-label">Tempo médio p/ ativar</div><div class="kpi-value yellow">3 dias</div><div class="kpi-sub">entre os que ativaram</div></div>
+  </div>
+
+  <div class="info-tag">
+    <span>⚡</span>
+    <div><strong style="color:var(--text)">Padrão identificado:</strong> Todos que ativaram fizeram em <strong style="color:var(--green)">menos de 2 semanas</strong>. Quem passa de 15 dias sem indicar tem altíssima probabilidade de nunca produzir — essa é a janela crítica de reengajamento.</div>
+  </div>
+
+  <!-- Gráfico de barras horizontais - dias para ativar -->
+  <div class="card">
+    <div class="card-title"><span class="dot" style="background:var(--green)"></span>Dias até a 1ª indicação — parceiros ativados</div>
+    <div class="chart-wrap" style="height:240px"><canvas id="chartAtivacaoDias"></canvas></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--green)"></span>Ativados — tempo até 1ª indicação</div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Lucas Henrique</div><div class="act-meta">Entrou 14/01 · 1ª ind. 14/01</div></div><div class="act-time">mesmo dia</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Leonardo Augusto</div><div class="act-meta">Entrou 21/05 · 1ª ind. 21/05</div></div><div class="act-time">mesmo dia</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Victor Nery</div><div class="act-meta">Entrou 11/05 · 1ª ind. 12/05</div></div><div class="act-time">1 dia</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Leonardo Caires</div><div class="act-meta">Entrou 21/05 · 1ª ind. 22/05</div></div><div class="act-time">1 dia</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Andressa / Hayslan Bucarth</div><div class="act-meta">Entrou 23/03 · 1ª ind. 25/03</div></div><div class="act-time">2 dias</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Brendon - Liberty Business</div><div class="act-meta">Entrou 19/01 · 1ª ind. 22/01</div></div><div class="act-time">3 dias</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Leonardo Ramos (ia brokers)</div><div class="act-meta">Entrou 09/04 · 1ª ind. 13/04</div></div><div class="act-time">4 dias</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Blian Glauber Bernardes</div><div class="act-meta">Entrou 22/05 · 1ª ind. 26/05</div></div><div class="act-time">4 dias</div></div>
+      <div class="act-item"><div class="act-icon ok">✅</div><div class="act-info"><div class="act-name">Arthur Borges</div><div class="act-meta">Entrou 24/04 · 1ª ind. 04/05</div></div><div class="act-time">10 dias</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--red)"></span>Não ativados — dias sem indicar</div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Francisco das Chagas</div><div class="act-meta">Entrou 10/02</div></div><div class="act-time no">128 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Valter Dos Santos Nascimento</div><div class="act-meta">Entrou 20/02</div></div><div class="act-time no">118 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Gustavo Fontenelle</div><div class="act-meta">Entrou 24/02</div></div><div class="act-time no">114 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Rogério dos Santos</div><div class="act-meta">Entrou 26/02</div></div><div class="act-time no">112 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Felipe Bittencourt / Victor Batista</div><div class="act-meta">Entrou 10/03</div></div><div class="act-time no">100 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Davi Roque Vianna</div><div class="act-meta">Entrou 14/03</div></div><div class="act-time no">96 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Daniel Alves de Andrade Neto</div><div class="act-meta">Entrou 18/03</div></div><div class="act-time no">92 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Guido Ludwig Filho</div><div class="act-meta">Entrou 13/04</div></div><div class="act-time no">66 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Leonardo Mota Teixeira</div><div class="act-meta">Entrou 20/04</div></div><div class="act-time no">59 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Anthony Bernardo Kamers</div><div class="act-meta">Entrou 26/04</div></div><div class="act-time no">53 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Gustavo Schimidt Reis</div><div class="act-meta">Entrou 30/04</div></div><div class="act-time no">49 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Karina Smaniotto</div><div class="act-meta">Entrou 30/04</div></div><div class="act-time no">49 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Thamer Toso</div><div class="act-meta">Entrou 12/05</div></div><div class="act-time no">37 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Everton Sabadini / Gabriel</div><div class="act-meta">Entrou 22/05</div></div><div class="act-time no">27 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">Lucas Luan Gallo</div><div class="act-meta">Entrou 25/05</div></div><div class="act-time no">24 dias</div></div>
+      <div class="act-item"><div class="act-icon no">❌</div><div class="act-info"><div class="act-name">João Pedro Duarte / Leonardo Moura</div><div class="act-meta">Entrou 27/05</div></div><div class="act-time no">22 dias</div></div>
+    </div>
+  </div>
+
+  <!-- Status parceiros ativos -->
+  <div class="subsection-title">Status Atual — Base de Parceiros (2026)</div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">Total na base</div><div class="kpi-value">112</div><div class="kpi-sub">parceiros cadastrados</div></div>
+    <div class="kpi"><div class="kpi-label">Ativos hoje</div><div class="kpi-value green">36</div><div class="kpi-sub">indicaram em 2026</div></div>
+    <div class="kpi"><div class="kpi-label">Inativos</div><div class="kpi-value red">76</div><div class="kpi-sub">sem indicação em 2026</div></div>
+    <div class="kpi"><div class="kpi-label">Taxa de atividade</div><div class="kpi-value yellow">32%</div><div class="kpi-sub">da base produziu</div></div>
+  </div>
+  <div class="info-tag">
+    <span>📋</span>
+    <div><strong style="color:var(--text)">Regra aplicada:</strong> Parceiro ativo = ao menos 1 indicação entre 01/01/2026 e hoje. Parceiro inativo = mais de 6 meses sem indicar. Base considerada: coluna B da aba Parceiros do arquivo 2026 (112 parceiros cadastrados).</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>Ativos vs inativos — base total 2026</div>
+    <div class="chart-wrap" style="height:190px"><canvas id="chartStatusBase"></canvas></div>
+  </div>
+</section>
+
+
+
+</main>
+<script>
+function showTab(id,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+function showQ(id,el,group){
+  document.querySelectorAll('.q-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.q-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+Chart.defaults.color='#6b7280';
+Chart.defaults.font.family='DM Sans';
+Chart.defaults.font.size=12;
+const C={a:'#4f6ef7',a2:'#7c3aed',g:'#10b981',y:'#f59e0b',r:'#ef4444',c:'#06b6d4',b:'#232840'};
+
+// Leads por mês
+new Chart(document.getElementById('chartLeadsMes'),{type:'bar',data:{labels:['Jan','Fev','Mar','Abr','Mai','Jun'],datasets:[{label:'Leads',data:[15,11,18,12,18,10],backgroundColor:[`${C.a}55`,`${C.a}55`,`${C.a}55`,`${C.a2}55`,`${C.a2}55`,`${C.a2}55`],borderColor:[C.a,C.a,C.a,C.a2,C.a2,C.a2],borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:C.b}},y:{grid:{color:C.b},beginAtZero:true}}}});
+
+// Leads Q1
+new Chart(document.getElementById('chartLeadsQ1'),{type:'bar',data:{labels:['Jan','Fev','Mar'],datasets:[{data:[15,11,18],backgroundColor:`${C.a}66`,borderColor:C.a,borderWidth:1,borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:C.b}},y:{grid:{color:C.b},beginAtZero:true}}}});
+
+// Leads Q2
+new Chart(document.getElementById('chartLeadsQ2'),{type:'bar',data:{labels:['Abr','Mai','Jun'],datasets:[{data:[12,18,10],backgroundColor:`${C.a2}66`,borderColor:C.a2,borderWidth:1,borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:C.b}},y:{grid:{color:C.b},beginAtZero:true}}}});
+
+// Ativos geral
+new Chart(document.getElementById('chartAtivos'),{type:'doughnut',data:{labels:['Ativos (2026)','Inativos'],datasets:[{data:[36,76],backgroundColor:[`${C.g}cc`,`${C.r}44`],borderColor:['#131729'],borderWidth:3,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{padding:14,boxWidth:11}}}}});
+
+// Histórico com quarters
+new Chart(document.getElementById('chartHistorico'),{
+  type:'bar',
+  data:{
+    labels:['2024 Q1','2024 Q2','2025 Q1','2025 Q2','2026 Q1','2026 Q2'],
+    datasets:[
+      {label:'Indicações',data:[6,8,87,69,44,40],backgroundColor:`${C.a}99`,borderColor:C.a,borderWidth:1,borderRadius:5,borderSkipped:false},
+      {label:'Fechamentos',data:[6,7,21,27,10,8],backgroundColor:`${C.g}99`,borderColor:C.g,borderWidth:1,borderRadius:5,borderSkipped:false}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{labels:{boxWidth:12,padding:16}},
+    },
+    scales:{
+      x:{grid:{color:C.b},ticks:{maxRotation:20}},
+      y:{grid:{color:C.b},beginAtZero:true}
+    }
+  }
+});
+
+// Evolução parceiros
+new Chart(document.getElementById('chartEvolucao'),{type:'bar',data:{labels:['Jefferson','Danton','Rafael Alves','L. Esteves','Felipe Martins','Fernando Dias'],datasets:[{label:'Ind. 2024',data:[9,11,16,0,9,0],backgroundColor:`${C.a}33`,borderRadius:3},{label:'Ind. 2025',data:[17,20,12,15,9,10],backgroundColor:`${C.a}88`,borderRadius:3},{label:'Ind. 2026',data:[10,4,0,6,1,1],backgroundColor:C.a,borderRadius:3},{label:'Fech. total',data:[11,9,5,1,11,6],backgroundColor:`${C.g}bb`,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:10,padding:14,font:{size:11}}}},scales:{x:{grid:{color:C.b}},y:{grid:{color:C.b},beginAtZero:true}}}});
+
+// Concentração MRR
+new Chart(document.getElementById('chartConcentracao'),{type:'doughnut',data:{labels:['Denis Bistaffa','L. Augusto','Fernando Dias','Vanderlei','L. Ramos','Outros'],datasets:[{data:[1798.90,1254.23,975.00,798.90,798.90,5401.36],backgroundColor:[C.g,C.a,C.a2,C.y,C.c,C.b],borderColor:['#131729'],borderWidth:3,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{padding:11,boxWidth:10,font:{size:11}}},tooltip:{callbacks:{label:ctx=>` R$ ${ctx.parsed.toFixed(2).replace('.',',')} (${(ctx.parsed/11027.29*100).toFixed(1)}%)`}}}}});
+
+// Gráfico curva de ativação - barras horizontais
+new Chart(document.getElementById('chartAtivacaoDias'),{
+  type:'bar',
+  data:{
+    labels:['Arthur Borges','Blian Glauber','L. Ramos (ia)','Brendon','Andressa/Hayslan','L. Caires','Victor Nery','L. Augusto','Lucas Henrique'],
+    datasets:[{
+      label:'Dias até 1ª indicação',
+      data:[10,4,4,3,2,1,1,0,0],
+      backgroundColor:[C.y,C.g,C.g,C.g,C.g,C.g,C.g,C.g,C.g],
+      borderRadius:6,
+      borderSkipped:false,
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.parsed.x===0?' mesmo dia':`  ${ctx.parsed.x} dia${ctx.parsed.x>1?'s':''}`}}},
+    scales:{
+      x:{grid:{color:C.b},beginAtZero:true,title:{display:true,text:'Dias até 1ª indicação',color:'#6b7280'},ticks:{stepSize:2}},
+      y:{grid:{color:C.b}}
+    }
+  }
+});
+
+// Status base total
+new Chart(document.getElementById('chartStatusBase'),{type:'doughnut',data:{labels:['Ativos (indicaram em 2026)','Inativos (> 6 meses sem indicar)'],datasets:[{data:[36,76],backgroundColor:[`${C.g}cc`,`${C.r}44`],borderColor:['#131729'],borderWidth:3,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{padding:14,boxWidth:11}}}}});
+
+
+</script>
+</body>
+</html>
